@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIX-6 Investment</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172033}
+header{background:#123b70;color:white;padding:22px 18px}
+header h2{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#d9e8ff}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:white}
+nav button{white-space:nowrap;border:0;background:#eaf0f8;padding:11px 15px;border-radius:8px}
+main{padding:16px;max-width:850px;margin:auto}
+.card{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0000000b}
+.amount{font-size:25px;font-weight:bold;color:#126b48;margin-top:8px}
+h3{margin-top:0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #eee;font-size:14px}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd5e1;border-radius:7px}
+.action{background:#1765ad;color:white;border:0;padding:12px 18px;border-radius:8px}
+.small{color:#68758a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>🟢 SIX-6 Investment</h2>
+<p>TO MAKE DREAMS COME TRUE</p>
+</header>
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('members')">Members</button>
+<button onclick="show('records')">Transactions</button>
+<button onclick="show('projects')">Projects</button>
+</nav>
+<main id="app"></main>
+<script>
+const members=[
+"Md. Rokibul Hasan",
+"Md. Mokarom Hossain",
+"Ariful Islam Suzon",
+"Sazidur Rahman Bablu",
+"Md. Rasheduzzaman",
+"Tufazzal Hossen Tuhin"
+];
+let records=JSON.parse(localStorage.getItem("six6records")||"[]");
+function save(){
+ localStorage.setItem("six6records",JSON.stringify(records));
+}
+function total(){
+ return records.reduce((s,r)=>s+Number(r.amount),0);
+}
+function show(page){
+ const app=document.getElementById("app");
+ if(page==="dashboard"){
+ app.innerHTML=`
+ <div class="card"><h3>Total Recorded Contributions</h3>
+ <div class="amount">৳ ${total().toLocaleString("en-BD")}</div>
+ <p class="small">Recorded transactions</p></div>
+ <div class="card"><h3>Welcome to SIX-6</h3>
+ <p>Investment management dashboard</p>
+ <p class="small">এই সংস্করণটি প্রাথমিক প্রোটোটাইপ।</p></div>`;
+ }
+ if(page==="members"){
+ app.innerHTML=`<div class="card"><h3>Our Six Members</h3>
+ <table><tr><th>Member</th><th>Role</th></tr>
+ ${members.map((m,i)=>`<tr><td>${m}</td><td>${i===0?"Admin":"Member"}</td></tr>`).join("")}
+ </table></div>`;
+ }
+ if(page==="records"){
+ app.innerHTML=`<div class="card"><h3>Add Contribution</h3>
+ <label>Member</label>
+ <select id="member">${members.map(m=>`<option>${m}</option>`).join("")}</select>
+ <label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount">
+ <label>Date</label><input id="date" type="date">
+ <button class="action" onclick="addRecord()">Save Record</button>
+ </div>
+ <div class="card"><h3>Transaction History</h3>
+ ${records.length?`<table><tr><th>Member</th><th>Amount</th><th>Date</th></tr>
+ ${records.map(r=>`<tr><td>${r.member}</td><td>৳${Number(r.amount).toLocaleString("en-BD")}</td><td>${r.date}</td></tr>`).join("")}</table>`:"No records yet."}
+ </div>`;
+ }
+ if(page==="projects"){
+ app.innerHTML=`<div class="card"><h3>Investment Projects</h3>
+ <p>🌾 Leased farmland & crops</p>
+ <p>🐄 Cattle investment</p>
+ <p>📦 Product stock & inventory</p>
+ <p>📁 Other investments</p>
+ <p class="small">Project-wise accounting will be added in the next version.</p>
+ </div>`;
+ }
+}
+function addRecord(){
+ const member=document.getElementById("member").value;
+ const amount=Number(document.getElementById("amount").value);
+ const date=document.getElementById("date").value;
+ if(!amount||amount<=0||!date){alert("Enter a valid amount and date.");return;}
+ records.push({member,amount,date});
+ save();
+ show("records");
+}
+show("dashboard");
+</script>
+</body>
+</html>
