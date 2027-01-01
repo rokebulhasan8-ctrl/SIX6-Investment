@@ -1,107 +1,188 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIX-6 Investment</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172033}
-header{background:#123b70;color:white;padding:22px 18px}
-header h2{margin:0;font-size:23px}
-header p{margin:7px 0 0;color:#d9e8ff}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:white}
-nav button{white-space:nowrap;border:0;background:#eaf0f8;padding:11px 15px;border-radius:8px}
-main{padding:16px;max-width:850px;margin:auto}
-.card{background:white;padding:17px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0000000b}
-.amount{font-size:25px;font-weight:bold;color:#126b48;margin-top:8px}
-h3{margin-top:0}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #eee;font-size:14px}
-input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccd5e1;border-radius:7px}
-.action{background:#1765ad;color:white;border:0;padding:12px 18px;border-radius:8px}
-.small{color:#68758a;font-size:13px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  color: #172337;
+}
+
+header {
+  background: #101d32;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  color: #37c879;
+}
+
+.container {
+  max-width: 900px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px #0001;
+}
+
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+
+button {
+  background: #087b50;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+
+.member {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+#dashboard {
+  display: none;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h2>🟢 SIX-6 Investment</h2>
+<h1>SIX-6 Investment</h1>
 <p>TO MAKE DREAMS COME TRUE</p>
 </header>
-<nav>
-<button onclick="show('dashboard')">Dashboard</button>
-<button onclick="show('members')">Members</button>
-<button onclick="show('records')">Transactions</button>
-<button onclick="show('projects')">Projects</button>
-</nav>
-<main id="app"></main>
-<script>
-const members=[
-"Md. Rokibul Hasan",
+
+<div class="container">
+
+<div class="card" id="loginForm">
+<h2>Member Login</h2>
+
+<input type="email" id="email" placeholder="Email Address">
+
+<input type="password" id="password" placeholder="Password">
+
+<button id="loginButton">LOGIN</button>
+
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard">
+
+<div class="card">
+<h2>Investment Dashboard</h2>
+<p>Welcome to SIX-6 Investment</p>
+<button id="logoutButton">LOGOUT</button>
+</div>
+
+<div class="card">
+<h2>Our Six Members</h2>
+<div id="memberList"></div>
+</div>
+
+<div class="card">
+<h2>Transaction Records</h2>
+<ul id="recordList"></ul>
+</div>
+
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+query,
+orderBy,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const members = [
+"Md. Rokibul Hasan (Admin)",
 "Md. Mokarom Hossain",
 "Ariful Islam Suzon",
 "Sazidur Rahman Bablu",
 "Md. Rasheduzzaman",
 "Tufazzal Hossen Tuhin"
 ];
-let records=JSON.parse(localStorage.getItem("six6records")||"[]");
-function save(){
- localStorage.setItem("six6records",JSON.stringify(records));
+
+document.getElementById("memberList").innerHTML =
+members.map(m => `<div class="member">${m}</div>`).join("");
+
+document.getElementById("loginButton").onclick = async () => {
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+try {
+await signInWithEmailAndPassword(auth, email, password);
+document.getElementById("loginMessage").textContent = "";
+} catch (error) {
+document.getElementById("loginMessage").textContent =
+"Login failed: " + error.message;
 }
-function total(){
- return records.reduce((s,r)=>s+Number(r.amount),0);
+};
+
+document.getElementById("logoutButton").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+document.getElementById("loginForm").style.display = user ? "none" : "block";
+document.getElementById("dashboard").style.display = user ? "block" : "none";
+
+if (user) {
+const q = query(collection(db, "records"), orderBy("createdAt", "desc"));
+
+onSnapshot(q, snapshot => {
+const list = document.getElementById("recordList");
+list.innerHTML = "";
+
+snapshot.forEach(doc => {
+const r = doc.data();
+const li = document.createElement("li");
+li.textContent = `${r.description || ""} — ৳${r.amount || 0}`;
+list.appendChild(li);
+});
+});
 }
-function show(page){
- const app=document.getElementById("app");
- if(page==="dashboard"){
- app.innerHTML=`
- <div class="card"><h3>Total Recorded Contributions</h3>
- <div class="amount">৳ ${total().toLocaleString("en-BD")}</div>
- <p class="small">Recorded transactions</p></div>
- <div class="card"><h3>Welcome to SIX-6</h3>
- <p>Investment management dashboard</p>
- <p class="small">এই সংস্করণটি প্রাথমিক প্রোটোটাইপ।</p></div>`;
- }
- if(page==="members"){
- app.innerHTML=`<div class="card"><h3>Our Six Members</h3>
- <table><tr><th>Member</th><th>Role</th></tr>
- ${members.map((m,i)=>`<tr><td>${m}</td><td>${i===0?"Admin":"Member"}</td></tr>`).join("")}
- </table></div>`;
- }
- if(page==="records"){
- app.innerHTML=`<div class="card"><h3>Add Contribution</h3>
- <label>Member</label>
- <select id="member">${members.map(m=>`<option>${m}</option>`).join("")}</select>
- <label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount">
- <label>Date</label><input id="date" type="date">
- <button class="action" onclick="addRecord()">Save Record</button>
- </div>
- <div class="card"><h3>Transaction History</h3>
- ${records.length?`<table><tr><th>Member</th><th>Amount</th><th>Date</th></tr>
- ${records.map(r=>`<tr><td>${r.member}</td><td>৳${Number(r.amount).toLocaleString("en-BD")}</td><td>${r.date}</td></tr>`).join("")}</table>`:"No records yet."}
- </div>`;
- }
- if(page==="projects"){
- app.innerHTML=`<div class="card"><h3>Investment Projects</h3>
- <p>🌾 Leased farmland & crops</p>
- <p>🐄 Cattle investment</p>
- <p>📦 Product stock & inventory</p>
- <p>📁 Other investments</p>
- <p class="small">Project-wise accounting will be added in the next version.</p>
- </div>`;
- }
-}
-function addRecord(){
- const member=document.getElementById("member").value;
- const amount=Number(document.getElementById("amount").value);
- const date=document.getElementById("date").value;
- if(!amount||amount<=0||!date){alert("Enter a valid amount and date.");return;}
- records.push({member,amount,date});
- save();
- show("records");
-}
-show("dashboard");
+});
 </script>
+
 </body>
 </html>
