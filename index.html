@@ -6,9 +6,7 @@
 <title>SIX-6 Investment</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -24,9 +22,7 @@ header {
   text-align: center;
 }
 
-header h1 {
-  color: #37c879;
-}
+header h1 { color: #37c879; }
 
 .container {
   max-width: 900px;
@@ -42,7 +38,7 @@ header h1 {
   box-shadow: 0 3px 12px #0001;
 }
 
-input, button {
+input, select, textarea, button {
   width: 100%;
   padding: 13px;
   margin: 8px 0;
@@ -51,21 +47,40 @@ input, button {
   font-size: 16px;
 }
 
+textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+
 button {
   background: #087b50;
   color: white;
   border: none;
   font-weight: bold;
+  cursor: pointer;
 }
+
+.logout { background: #b52b35; }
 
 .member {
   padding: 10px;
   border-bottom: 1px solid #eee;
 }
 
-#dashboard {
-  display: none;
+.record {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
 }
+
+#dashboard, #adminEntry { display: none; }
+
+h2 { margin-top: 0; }
+
+.message {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 </style>
 </head>
 
@@ -80,27 +95,74 @@ button {
 
 <div class="card" id="loginForm">
 <h2>Member Login</h2>
-
 <input type="email" id="email" placeholder="Email Address">
-
 <input type="password" id="password" placeholder="Password">
-
 <button id="loginButton">LOGIN</button>
-
-<p id="loginMessage"></p>
+<p id="loginMessage" class="message"></p>
 </div>
 
 <div id="dashboard">
 
 <div class="card">
 <h2>Investment Dashboard</h2>
-<p>Welcome to SIX-6 Investment</p>
-<button id="logoutButton">LOGOUT</button>
+<p id="welcomeMessage">Welcome to SIX-6 Investment</p>
+<button id="logoutButton" class="logout">LOGOUT</button>
 </div>
 
 <div class="card">
 <h2>Our Six Members</h2>
 <div id="memberList"></div>
+</div>
+
+<div class="card" id="adminEntry">
+<h2>New Transaction Entry</h2>
+
+<form id="transactionForm">
+
+<label>Transaction Date</label>
+<input type="date" id="transactionDate" required>
+
+<label>Transaction Type</label>
+<select id="transactionType" required>
+<option value="">Select Type</option>
+<option value="Contribution">Contribution</option>
+<option value="Income">Income</option>
+<option value="Expense">Expense</option>
+</select>
+
+<label>Project / Investment Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+<option value="Monthly Contribution">Monthly Contribution</option>
+<option value="Initial Contribution">Initial Contribution</option>
+<option value="Crop Farming">Crop Farming</option>
+<option value="Cattle">Cattle</option>
+<option value="Inventory">Inventory / Stock</option>
+<option value="Other">Other</option>
+</select>
+
+<label>Description</label>
+<textarea id="description" placeholder="Transaction details" required></textarea>
+
+<label>Amount (৳)</label>
+<input type="number" id="amount" min="0.01" step="0.01" placeholder="Enter amount" required>
+
+<label>Member / Person</label>
+<select id="person" required>
+<option value="">Select Member</option>
+<option>Md. Rokibul Hasan</option>
+<option>Md. Mokarom Hossain</option>
+<option>Ariful Islam Suzon</option>
+<option>Sazidur Rahman Bablu</option>
+<option>Md. Rasheduzzaman</option>
+<option>Tufazzal Hossen Tuhin</option>
+<option>Other</option>
+</select>
+
+<button type="submit" id="saveButton">SAVE TRANSACTION</button>
+<p id="saveMessage" class="message"></p>
+
+</form>
 </div>
 
 <div class="card">
@@ -112,28 +174,36 @@ button {
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
 getAuth,
 signInWithEmailAndPassword,
 onAuthStateChanged,
 signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
 getFirestore,
 collection,
 query,
 orderBy,
-onSnapshot
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+onSnapshot,
+addDoc,
+serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+const ADMIN_UID = "3i2oLS61M0h5fMtWT7CRJv3B37G2";
 
 const members = [
 "Md. Rokibul Hasan (Admin)",
@@ -148,40 +218,159 @@ document.getElementById("memberList").innerHTML =
 members.map(m => `<div class="member">${m}</div>`).join("");
 
 document.getElementById("loginButton").onclick = async () => {
+
 const email = document.getElementById("email").value.trim();
 const password = document.getElementById("password").value;
+const message = document.getElementById("loginMessage");
 
 try {
 await signInWithEmailAndPassword(auth, email, password);
-document.getElementById("loginMessage").textContent = "";
+message.textContent = "";
 } catch (error) {
-document.getElementById("loginMessage").textContent =
-"Login failed: " + error.message;
+message.textContent = "Login failed: " + error.message;
 }
+
 };
 
 document.getElementById("logoutButton").onclick = () => signOut(auth);
 
+let unsubscribeRecords = null;
+
 onAuthStateChanged(auth, user => {
-document.getElementById("loginForm").style.display = user ? "none" : "block";
-document.getElementById("dashboard").style.display = user ? "block" : "none";
 
-if (user) {
-const q = query(collection(db, "records"), orderBy("createdAt", "desc"));
+document.getElementById("loginForm").style.display =
+user ? "none" : "block";
 
-onSnapshot(q, snapshot => {
+document.getElementById("dashboard").style.display =
+user ? "block" : "none";
+
+document.getElementById("adminEntry").style.display =
+user && user.uid === ADMIN_UID ? "block" : "none";
+
+if (unsubscribeRecords) {
+unsubscribeRecords();
+unsubscribeRecords = null;
+}
+
+if (!user) return;
+
+document.getElementById("welcomeMessage").textContent =
+"Welcome: " + (user.email || "SIX-6 Member");
+
+const q = query(
+collection(db, "records"),
+orderBy("createdAt", "desc")
+);
+
+unsubscribeRecords = onSnapshot(q, snapshot => {
+
 const list = document.getElementById("recordList");
 list.innerHTML = "";
 
+if (snapshot.empty) {
+list.innerHTML = "<li>No transaction records found.</li>";
+return;
+}
+
 snapshot.forEach(doc => {
+
 const r = doc.data();
 const li = document.createElement("li");
-li.textContent = `${r.description || ""} — ৳${r.amount || 0}`;
+
+li.className = "record";
+
+li.textContent =
+`${r.transactionDate || ""} | ${r.type || ""} | ${r.description || ""} — ৳${r.amount || 0} | ${r.category || ""} | ${r.person || ""}`;
+
 list.appendChild(li);
+
 });
+
+}, error => {
+document.getElementById("recordList").textContent =
+"Error loading records: " + error.message;
 });
+
+});
+
+document.getElementById("transactionDate").value =
+new Date().toLocaleDateString("en-CA");
+
+document.getElementById("transactionForm").onsubmit =
+async event => {
+
+event.preventDefault();
+
+const user = auth.currentUser;
+
+if (!user || user.uid !== ADMIN_UID) {
+alert("Only Admin can add transactions.");
+return;
 }
+
+const button = document.getElementById("saveButton");
+const message = document.getElementById("saveMessage");
+
+const amount = Number(
+document.getElementById("amount").value
+);
+
+if (!Number.isFinite(amount) || amount <= 0) {
+message.textContent = "Please enter a valid amount.";
+return;
+}
+
+button.disabled = true;
+button.textContent = "SAVING...";
+
+try {
+
+await addDoc(collection(db, "records"), {
+
+transactionDate:
+document.getElementById("transactionDate").value,
+
+type:
+document.getElementById("transactionType").value,
+
+category:
+document.getElementById("category").value,
+
+description:
+document.getElementById("description").value.trim(),
+
+amount: amount,
+
+person:
+document.getElementById("person").value,
+
+enteredBy: user.uid,
+
+enteredByEmail: user.email,
+
+createdAt: serverTimestamp()
+
 });
+
+message.textContent = "Transaction saved successfully!";
+
+document.getElementById("transactionForm").reset();
+
+document.getElementById("transactionDate").value =
+new Date().toLocaleDateString("en-CA");
+
+} catch (error) {
+
+message.textContent =
+"Error saving transaction: " + error.message;
+
+}
+
+button.disabled = false;
+button.textContent = "SAVE TRANSACTION";
+
+};
+
 </script>
 
 </body>
