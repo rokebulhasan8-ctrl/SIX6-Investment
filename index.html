@@ -342,8 +342,12 @@ let totalInvestment = 0;
 let currentBalance = 0;
 snapshot.forEach(doc => {
 
-const r = doc.data();if (r.type === "Contribution") {
+const r = doc.data();
+
+if (r.type === "Contribution") {
   const amount = Number(r.amount || 0);
+
+  totalContribution += amount;
 
   if (r.person === "Md. Rokibul Hasan") contributionRokibul += amount;
   if (r.person === "Md. Mokarom Hossain") contributionMokarom += amount;
@@ -352,9 +356,6 @@ const r = doc.data();if (r.type === "Contribution") {
   if (r.person === "Md. Rasheduzzaman") contributionRashed += amount;
   if (r.person === "Tufazzal Hossen Tuhin") contributionTuhin += amount;
 }
- (r.type === "Contribution") {
-  totalContribution += Number(r.amount || 0);
-}
 
 if (r.type === "Income") {
   totalIncome += Number(r.amount || 0);
@@ -362,7 +363,7 @@ if (r.type === "Income") {
 
 if (r.type === "Expense") {
   totalExpense += Number(r.amount || 0);
-  }
+}
 const li = document.createElement("li");
 
 li.className = "record";
