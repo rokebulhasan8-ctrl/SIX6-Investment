@@ -289,10 +289,24 @@ if (snapshot.empty) {
 list.innerHTML = "<li>No transaction records found.</li>";
 return;
 }
-
+let totalContribution = 0;
+let totalIncome = 0;
+let totalExpense = 0;
+let totalInvestment = 0;
+let currentBalance = 0;
 snapshot.forEach(doc => {
 
-const r = doc.data();
+const r = doc.data();if (r.type === "Contribution") {
+  totalContribution += Number(r.amount || 0);
+}
+
+if (r.type === "Income") {
+  totalIncome += Number(r.amount || 0);
+}
+
+if (r.type === "Expense") {
+  totalExpense += Number(r.amount || 0);
+  }
 const li = document.createElement("li");
 
 li.className = "record";
@@ -302,7 +316,25 @@ li.textContent =
 
 list.appendChild(li);
 
-});
+});currentBalance =
+totalContribution + totalIncome - totalExpense;
+
+totalInvestment = totalContribution;
+
+document.getElementById("totalContribution").textContent =
+"৳" + totalContribution.toLocaleString("en-BD");
+
+document.getElementById("totalIncome").textContent =
+"৳" + totalIncome.toLocaleString("en-BD");
+
+document.getElementById("totalExpense").textContent =
+"৳" + totalExpense.toLocaleString("en-BD");
+
+document.getElementById("currentBalance").textContent =
+"৳" + currentBalance.toLocaleString("en-BD");
+
+document.getElementById("totalInvestment").textContent =
+"৳" + totalInvestment.toLocaleString("en-BD");
 
 }, error => {
 document.getElementById("recordList").textContent =
