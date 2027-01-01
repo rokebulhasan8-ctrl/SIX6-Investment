@@ -404,6 +404,8 @@ let contributionRashed = 0;
 let contributionTuhin = 0;
 let totalIncome = 0;
 let totalExpense = 0;
+let totalMoneyGiven = 0;
+let totalMoneyReceived = 0;
 let cropInvestment = 0;
 let cropIncome = 0;
 let cropExpense = 0;
@@ -424,6 +426,13 @@ let currentBalance = 0;
 snapshot.forEach(doc => {
 
 const r = doc.data();
+if (r.type === "Given") {
+  totalMoneyGiven += Number(r.amount || 0);
+}
+
+if (r.type === "Received") {
+  totalMoneyReceived += Number(r.amount || 0);
+}
 const project = r.category;
 const amount = Number(r.amount || 0);
 
@@ -547,7 +556,18 @@ if (months.length === 0) {
 showProject("crop", cropInvestment, cropIncome, cropExpense);
 showProject("cattle", cattleInvestment, cattleIncome, cattleExpense);
 showProject("stock", stockInvestment, stockIncome, stockExpense);
-showProject("other", otherInvestment, otherIncome, otherExpense);currentBalance =
+showProject("other", otherInvestment, otherIncome, otherExpense);
+  const outstandingBalance =
+  totalMoneyGiven - totalMoneyReceived;
+
+document.getElementById("totalMoneyGiven").textContent =
+  "৳" + totalMoneyGiven.toLocaleString("en-BD");
+
+document.getElementById("totalMoneyReceived").textContent =
+  "৳" + totalMoneyReceived.toLocaleString("en-BD");
+
+document.getElementById("outstandingBalance").textContent =
+  "৳" + outstandingBalance.toLocaleString("en-BD");currentBalance =
 totalContribution + totalIncome - totalExpense;
 
 totalInvestment = totalContribution;
