@@ -386,11 +386,52 @@ let contributionRashed = 0;
 let contributionTuhin = 0;
 let totalIncome = 0;
 let totalExpense = 0;
+let cropInvestment = 0;
+let cropIncome = 0;
+let cropExpense = 0;
+
+let cattleInvestment = 0;
+let cattleIncome = 0;
+let cattleExpense = 0;
+
+let stockInvestment = 0;
+let stockIncome = 0;
+let stockExpense = 0;
+
+let otherInvestment = 0;
+let otherIncome = 0;
+let otherExpense = 0;
 let totalInvestment = 0;
 let currentBalance = 0;
 snapshot.forEach(doc => {
 
 const r = doc.data();
+const project = r.category;
+const amount = Number(r.amount || 0);
+
+if (project === "Crop Farming") {
+  if (r.type === "Contribution") cropInvestment += amount;
+  if (r.type === "Income") cropIncome += amount;
+  if (r.type === "Expense") cropExpense += amount;
+}
+
+if (project === "Cattle") {
+  if (r.type === "Contribution") cattleInvestment += amount;
+  if (r.type === "Income") cattleIncome += amount;
+  if (r.type === "Expense") cattleExpense += amount;
+}
+
+if (project === "Inventory / Stock") {
+  if (r.type === "Contribution") stockInvestment += amount;
+  if (r.type === "Income") stockIncome += amount;
+  if (r.type === "Expense") stockExpense += amount;
+}
+
+if (project === "Other Investment") {
+  if (r.type === "Contribution") otherInvestment += amount;
+  if (r.type === "Income") otherIncome += amount;
+  if (r.type === "Expense") otherExpense += amount;
+}
 if (
   r.type === "Contribution" &&
   r.category === "Monthly Contribution"
@@ -471,7 +512,24 @@ if (months.length === 0) {
       monthlySummary.appendChild(p);
     });
   });
-  }currentBalance =
+  }function showProject(id, investment, income, expense) {
+  document.getElementById(id + "Investment").textContent =
+    "৳" + investment.toLocaleString("en-BD");
+
+  document.getElementById(id + "Income").textContent =
+    "৳" + income.toLocaleString("en-BD");
+
+  document.getElementById(id + "Expense").textContent =
+    "৳" + expense.toLocaleString("en-BD");
+
+  document.getElementById(id + "Profit").textContent =
+    "৳" + (income - expense).toLocaleString("en-BD");
+}
+
+showProject("crop", cropInvestment, cropIncome, cropExpense);
+showProject("cattle", cattleInvestment, cattleIncome, cattleExpense);
+showProject("stock", stockInvestment, stockIncome, stockExpense);
+showProject("other", otherInvestment, otherIncome, otherExpense);currentBalance =
 totalContribution + totalIncome - totalExpense;
 
 totalInvestment = totalContribution;
