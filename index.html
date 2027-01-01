@@ -336,6 +336,7 @@ list.innerHTML = "<li>No transaction records found.</li>";
 return;
 }
 let totalContribution = 0;
+const monthlyContributions = {};
 let contributionRokibul = 0;
 let contributionMokarom = 0;
 let contributionSuzon = 0;
@@ -349,7 +350,23 @@ let currentBalance = 0;
 snapshot.forEach(doc => {
 
 const r = doc.data();
+if (
+  r.type === "Contribution" &&
+  r.category === "Monthly Contribution"
+) {
+  const month = (r.transactionDate || "").slice(0, 7);
 
+  if (month) {
+    if (!monthlyContributions[month]) {
+      monthlyContributions[month] = {};
+    }
+
+    const person = r.person || "Other";
+    monthlyContributions[month][person] =
+      (monthlyContributions[month][person] || 0) +
+      Number(r.amount || 0);
+  }
+}
 if (r.type === "Contribution") {
   const amount = Number(r.amount || 0);
 
@@ -391,7 +408,29 @@ document.getElementById("contributionRashed").textContent = "৳" + contribution
 document.getElementById("contributionTuhin").textContent = "৳" + contributionTuhin.toLocaleString("en-BD");
 
 document.getElementById("allMemberContribution").textContent =
-  "৳" + allMemberContribution.toLocaleString("en-BD");currentBalance =
+  "৳" + allMemberContribution.toLocaleString("en-BD");const monthlySummary =
+  document.getElementById("monthlyContributionSummary");
+
+monthlySummary.innerHTML = "";
+
+const months = Object.keys(monthlyContributions).sort().reverse();
+
+if (months.length === 0) {
+  monthlySummary.textContent = "No monthly contributions yet.";
+} else {
+  months.forEach(month => {
+    const heading = document.createElement("h3");
+    heading.textContent = month;
+    monthlySummary.appendChild(heading);
+
+    Object.entries(monthlyContributions[month]).forEach(([person, amount]) => {
+      const p = document.createElement("p");
+      p.textContent = person + ": ৳" +
+        amount.toLocaleString("en-BD");
+      monthlySummary.appendChild(p);
+    });
+  });
+  }currentBalance =
 totalContribution + totalIncome - totalExpense;
 
 totalInvestment = totalContribution;
