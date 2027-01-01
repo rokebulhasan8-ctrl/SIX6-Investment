@@ -268,6 +268,27 @@ Tufazzal Hossen Tuhin:
   <p>Outstanding Balance:
     <strong id="outstandingBalance">৳0</strong>
   </p>
+    <hr>
+
+<h3>Member-wise Outstanding</h3>
+
+<p>Md. Rokibul Hasan:
+<strong id="dueRokibul">৳0</strong></p>
+
+<p>Md. Mokarom Hossain:
+<strong id="dueMokarom">৳0</strong></p>
+
+<p>Ariful Islam Suzon:
+<strong id="dueSuzon">৳0</strong></p>
+
+<p>Sazidur Rahman Bablu:
+<strong id="dueSazid">৳0</strong></p>
+
+<p>Md. Rasheduzzaman:
+<strong id="dueRashed">৳0</strong></p>
+
+<p>Tufazzal Hossen Tuhin:
+<strong id="dueTuhin">৳0</strong></p>
   </div>
 <div class="card">
 <h2>Financial Overview</h2>
@@ -406,6 +427,12 @@ let totalIncome = 0;
 let totalExpense = 0;
 let totalMoneyGiven = 0;
 let totalMoneyReceived = 0;
+let dueRokibul = 0;
+let dueMokarom = 0;
+let dueSuzon = 0;
+let dueSazid = 0;
+let dueRashed = 0;
+let dueTuhin = 0;
 let cropInvestment = 0;
 let cropIncome = 0;
 let cropExpense = 0;
@@ -426,6 +453,25 @@ let currentBalance = 0;
 snapshot.forEach(doc => {
 
 const r = doc.data();
+const ledgerAmount = Number(r.amount || 0);
+
+if (r.type === "Given") {
+  if (r.person === "Md. Rokibul Hasan") dueRokibul += ledgerAmount;
+  if (r.person === "Md. Mokarom Hossain") dueMokarom += ledgerAmount;
+  if (r.person === "Ariful Islam Suzon") dueSuzon += ledgerAmount;
+  if (r.person === "Sazidur Rahman Bablu") dueSazid += ledgerAmount;
+  if (r.person === "Md. Rasheduzzaman") dueRashed += ledgerAmount;
+  if (r.person === "Tufazzal Hossen Tuhin") dueTuhin += ledgerAmount;
+}
+
+if (r.type === "Received") {
+  if (r.person === "Md. Rokibul Hasan") dueRokibul -= ledgerAmount;
+  if (r.person === "Md. Mokarom Hossain") dueMokarom -= ledgerAmount;
+  if (r.person === "Ariful Islam Suzon") dueSuzon -= ledgerAmount;
+  if (r.person === "Sazidur Rahman Bablu") dueSazid -= ledgerAmount;
+  if (r.person === "Md. Rasheduzzaman") dueRashed -= ledgerAmount;
+  if (r.person === "Tufazzal Hossen Tuhin") dueTuhin -= ledgerAmount;
+}
 if (r.type === "Given") {
   totalMoneyGiven += Number(r.amount || 0);
 }
@@ -566,7 +612,14 @@ document.getElementById("totalMoneyGiven").textContent =
 document.getElementById("totalMoneyReceived").textContent =
   "৳" + totalMoneyReceived.toLocaleString("en-BD");
 
-document.getElementById("outstandingBalance").textContent =
+document.getElementById("outstandingBalance").
+  document.getElementById("dueRokibul").textContent = "৳" + dueRokibul.toLocaleString("en-BD");
+document.getElementById("dueMokarom").textContent = "৳" + dueMokarom.toLocaleString("en-BD");
+document.getElementById("dueSuzon").textContent = "৳" + dueSuzon.toLocaleString("en-BD");
+document.getElementById("dueSazid").textContent = "৳" + dueSazid.toLocaleString("en-BD");
+document.getElementById("dueRashed").textContent = "৳" + dueRashed.toLocaleString("en-BD");
+document.getElementById("dueTuhin").textContent = "৳" + dueTuhin.toLocaleString("en-BD");
+  textContent =
   "৳" + outstandingBalance.toLocaleString("en-BD");currentBalance =
 totalContribution + totalIncome - totalExpense;
 
