@@ -343,6 +343,16 @@ let currentBalance = 0;
 snapshot.forEach(doc => {
 
 const r = doc.data();if (r.type === "Contribution") {
+  const amount = Number(r.amount || 0);
+
+  if (r.person === "Md. Rokibul Hasan") contributionRokibul += amount;
+  if (r.person === "Md. Mokarom Hossain") contributionMokarom += amount;
+  if (r.person === "Ariful Islam Suzon") contributionSuzon += amount;
+  if (r.person === "Sazidur Rahman Bablu") contributionSazid += amount;
+  if (r.person === "Md. Rasheduzzaman") contributionRashed += amount;
+  if (r.person === "Tufazzal Hossen Tuhin") contributionTuhin += amount;
+}
+ (r.type === "Contribution") {
   totalContribution += Number(r.amount || 0);
 }
 
@@ -362,7 +372,19 @@ li.textContent =
 
 list.appendChild(li);
 
-});currentBalance =
+});const allMemberContribution =
+  contributionRokibul + contributionMokarom + contributionSuzon +
+  contributionSazid + contributionRashed + contributionTuhin;
+
+document.getElementById("contributionRokibul").textContent = "৳" + contributionRokibul.toLocaleString("en-BD");
+document.getElementById("contributionMokarom").textContent = "৳" + contributionMokarom.toLocaleString("en-BD");
+document.getElementById("contributionSuzon").textContent = "৳" + contributionSuzon.toLocaleString("en-BD");
+document.getElementById("contributionSazid").textContent = "৳" + contributionSazid.toLocaleString("en-BD");
+document.getElementById("contributionRashed").textContent = "৳" + contributionRashed.toLocaleString("en-BD");
+document.getElementById("contributionTuhin").textContent = "৳" + contributionTuhin.toLocaleString("en-BD");
+
+document.getElementById("allMemberContribution").textContent =
+  "৳" + allMemberContribution.toLocaleString("en-BD");currentBalance =
 totalContribution + totalIncome - totalExpense;
 
 totalInvestment = totalContribution;
