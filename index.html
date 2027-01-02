@@ -667,7 +667,7 @@ if (auth.currentUser &&
       );
 
       batch.set(
-        firestoreDoc(collection(db, "auditLogs"))
+        firestoreDoc(collection(db, "auditLogs")),
         {
           action: "EDIT",
           recordId: recordId,
@@ -699,7 +699,7 @@ if (auth.currentUser &&
       const batch = writeBatch(db);
 
       batch.set(
- firestoreDoc(collection(db, "auditLogs"))
+ firestoreDoc(collection(db, "auditLogs")),
         {
           action: "DELETE",
           recordId: recordId,
