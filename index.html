@@ -956,7 +956,76 @@ button.disabled = false;
 button.textContent = "SAVE TRANSACTION";
 
 };
+// Audit History
+let auditUnsubscribe = null;
 
+onAuthStateChanged(auth, (user) => {
+
+  const card = document.getElementById("auditHistoryCard");
+  const list = document.getElementById("auditHistoryList");
+
+  if (auditUnsubscribe) {
+    auditUnsubscribe();
+    auditUnsubscribe = null;
+  }
+
+  if (!user || user.uid !== ADMIN_UID) {
+    card.style.display = "none";
+    return;
+  }
+
+  card.style.display = "block";
+  list.innerHTML = "<li>Loading audit history...</li>";
+
+  auditUnsubscribe = onSnapshot(
+    query(
+      collection(db, "auditLogs"),
+      orderBy("changedAt", "desc")
+    ),
+
+    (snapshot) => {
+
+      list.innerHTML = "";
+
+      if (snapshot.empty) {
+        list.innerHTML = "<li>No audit history found.</li>";
+        return;
+      }
+
+      snapshot.forEach((auditDoc) => {
+
+        const a = auditDoc.data();
+
+        const li = document.createElement("li");
+
+        const date = a.changedAt
+          ? a.changedAt.toDate().toLocaleString()
+          : "Time unavailable";
+
+        li.textContent =
+          a.action + " | " +
+          date + " | " +
+          (a.changedByEmail || a.changedBy || "Unknown user") +
+          " | Record ID: " + a.recordId +
+          " | Old Amount: ৳" +
+          (a.oldData?.amount ?? "N/A") +
+          " | New Amount: ৳" +
+          (a.newData?.amount ?? "Deleted");
+
+        list.appendChild(li);
+
+      });
+
+    },
+
+    (error) => {
+      list.innerHTML =
+        "<li>Error loading audit history: " +
+        error.message + "</li>";
+    }
+  );
+
+});
 </script>
 
 </body>
