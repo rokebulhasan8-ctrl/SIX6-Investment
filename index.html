@@ -484,9 +484,36 @@ let otherIncome = 0;
 let otherExpense = 0;
 let totalInvestment = 0;
 let currentBalance = 0;
+const projectTotals = {};
 snapshot.forEach(doc => {
 
 const r = doc.data();
+  // Project-wise Ledger
+const projectNames = {
+  "Crop Farming": "crop",
+  "Cattle": "cattle",
+  "Inventory / Stock": "inventory",
+  "Other Investment": "other"
+};
+
+const projectKey = projectNames[r.category];
+
+if (projectKey) {
+  if (!projectTotals[projectKey]) {
+    projectTotals[projectKey] = {
+      given: 0,
+      received: 0
+    };
+  }
+
+  if (r.type === "Given") {
+    projectTotals[projectKey].given += Number(r.amount || 0);
+  }
+
+  if (r.type === "Received") {
+    projectTotals[projectKey].received += Number(r.amount || 0);
+  }
+}
 const ledgerAmount = Number(r.amount || 0);
 
 if (r.type === "Given") {
@@ -667,7 +694,32 @@ document.getElementById("dueRashed").textContent =
 
 document.getElementById("dueTuhin").textContent =
   "৳" + dueTuhin.toLocaleString("en-BD");
-const cashBalance =
+// Display Project-wise Ledger
+const projectKeys = [
+  "crop",
+  "cattle",
+  "inventory",
+  "other"
+];
+
+projectKeys.forEach((key) => {
+  const data = projectTotals[key] || {
+    given: 0,
+    received: 0
+  };
+
+  const outstanding = data.given - data.received;
+
+  document.getElementById(key + "Given").textContent =
+    "৳" + data.given.toLocaleString("en-BD");
+
+  document.getElementById(key + "Received").textContent =
+    "৳" + data.received.toLocaleString("en-BD");
+
+  document.getElementById(key + "Outstanding").textContent =
+    "৳" + outstanding.toLocaleString("en-BD");
+});
+  const cashBalance =
   totalContribution + totalIncome - totalExpense
   - totalMoneyGiven + totalMoneyReceived;
 
