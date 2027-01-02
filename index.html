@@ -404,43 +404,47 @@ members.map(m => `<div class="member">${m}</div>`).join("");
 
 document.getElementById("loginButton").onclick = async () => {
 
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-const message = document.getElementById("loginMessage");
-const username = email.trim().toLowerCase();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("loginMessage");
 
-const loginEmails = {
-  "rokibul": "rokebulhasan8@gmail.com",
-  "mokarom": "mokarom@six6-investment.firebaseapp.com",
-  "suzon": "suzon@six6-investment.firebaseapp.com",
-  "sazid": "sazid@six6-investment.firebaseapp.com",
-  "rashed": "rashed@six6-investment.firebaseapp.com",
-  "tuhin": "tuhin@six6-investment.firebaseapp.com"
-};
+  const username = email.toLowerCase();
 
-const loginEmail = loginEmails[username];
+  const loginEmails = {
+    "rokibul": "rokebulhasan8@gmail.com",
+    "mokarom": "mokarom@six6-investment.firebaseapp.com",
+    "suzon": "suzon@six6-investment.firebaseapp.com",
+    "sazid": "sazid@six6-investment.firebaseapp.com",
+    "rashed": "rashed@six6-investment.firebaseapp.com",
+    "tuhin": "tuhin@six6-investment.firebaseapp.com"
+  };
 
-if (!loginEmail) {
-  message.textContent = "Invalid Username!";
-  return;
-}
+  const loginEmail = loginEmails[username];
 
-try {
-  await signInWithEmailAndPassword(
-    auth,
-    loginEmail,
-    password
-  );
+  if (!loginEmail) {
+    message.textContent = "Invalid Username!";
+    return;
+  }
 
-  message.textContent = "";
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      loginEmail,
+      password
+    );
 
-} catch (error) {
-  message.textContent =
-    "Login failed: " + error.message;
-}(error) {
-message.textContent = "Login failed: " + error.message;
-}
+    message.textContent = "Login Successful!";
 
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+  } catch (error) {
+
+    console.error(error);
+
+    message.textContent = "Login Failed: " + error.message;
+
+  }
 };
 
 document.getElementById("logoutButton").onclick = () => signOut(auth);
