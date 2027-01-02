@@ -1003,16 +1003,36 @@ onAuthStateChanged(auth, (user) => {
           : "Time unavailable";
 
         li.textContent =
-          a.action + " | " +
-          date + " | " +
-          (a.changedByEmail || a.changedBy || "Unknown user") +
-          " | Record ID: " + a.recordId +
-          " | Old Amount: ৳" +
-          (a.oldData?.amount ?? "N/A") +
-          " | New Amount: ৳" +
-          (a.newData?.amount ?? "Deleted");
+  a.action + " | " +
+  date + " | " +
+  (a.changedByEmail || a.changedBy || "Unknown user") +
+  " | Record ID: " + a.recordId +
 
-        list.appendChild(li);
+  " | Old Amount: ৳" +
+  (a.oldData?.amount ?? "N/A") +
+
+  " | New Amount: ৳" +
+  (a.newData?.amount ?? "Deleted") +
+
+  " | Old Description: " +
+  (a.oldData?.description ?? "N/A") +
+
+  " | New Description: " +
+  (a.newData?.description ?? "N/A") +
+
+  " | Old Date: " +
+  (a.oldData?.transactionDate ?? "N/A") +
+
+  " | New Date: " +
+  (a.newData?.transactionDate ?? "N/A") +
+
+  " | Category: " +
+  (a.newData?.category ?? a.oldData?.category ?? "N/A") +
+
+  " | Person: " +
+  (a.newData?.person ?? a.oldData?.person ?? "N/A");
+
+list.appendChild(li);
 
       });
 
