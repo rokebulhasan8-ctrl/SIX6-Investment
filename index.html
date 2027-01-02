@@ -302,9 +302,14 @@ Tufazzal Hossen Tuhin:
 <p>Total Expense:
 <strong id="totalExpense">৳0</strong></p>
 
-<p>Current Balance:
-<strong id="currentBalance">৳0</strong></p>
+<p>Cash Balance:
+<strong id="cashBalance">৳0</strong></p>
 
+<p>Total Receivable:
+<strong id="totalReceivable">৳0</strong></p>
+
+<p>Total Assets:
+<strong id="totalAssets">৳0</strong></p>
 <p>Total Investment:
 <strong id="totalInvestment">৳0</strong></p>
 
@@ -633,8 +638,24 @@ document.getElementById("dueRashed").textContent =
 
 document.getElementById("dueTuhin").textContent =
   "৳" + dueTuhin.toLocaleString("en-BD");
-  currentBalance =
-totalContribution + totalIncome - totalExpense;
+const cashBalance =
+  totalContribution + totalIncome - totalExpense
+  - totalMoneyGiven + totalMoneyReceived;
+
+const totalReceivable =
+  totalMoneyGiven - totalMoneyReceived;
+
+const totalAssets =
+  cashBalance + totalReceivable;
+
+document.getElementById("cashBalance").textContent =
+  "৳" + cashBalance.toLocaleString("en-BD");
+
+document.getElementById("totalReceivable").textContent =
+  "৳" + totalReceivable.toLocaleString("en-BD");
+
+document.getElementById("totalAssets").textContent =
+  "৳" + totalAssets.toLocaleString("en-BD");
 
 totalInvestment = totalContribution;
 
@@ -647,8 +668,6 @@ document.getElementById("totalIncome").textContent =
 document.getElementById("totalExpense").textContent =
 "৳" + totalExpense.toLocaleString("en-BD");
 
-document.getElementById("currentBalance").textContent =
-"৳" + currentBalance.toLocaleString("en-BD");
 
 document.getElementById("totalInvestment").textContent =
 "৳" + totalInvestment.toLocaleString("en-BD");
