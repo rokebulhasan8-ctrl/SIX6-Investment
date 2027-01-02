@@ -650,16 +650,22 @@ if (auth.currentUser &&
     if (newDate === null) return;
 
     const oldData = {
-      amount: r.amount,
-      description: r.description,
-      transactionDate: r.transactionDate
-    };
+  amount: r.amount,
+  description: r.description,
+  transactionDate: r.transactionDate,
+  category: r.category,
+  person: r.person,
+  type: r.type
+};
 
-    const newData = {
-      amount: amount,
-      description: newDescription,
-      transactionDate: newDate
-    };
+const newData = {
+  amount: amount,
+  description: newDescription,
+  transactionDate: newDate,
+  category: r.category,
+  person: r.person,
+  type: r.type
+};
 
     try {
       const batch = writeBatch(db);
